@@ -1,0 +1,42 @@
+services:
+  collab-database:
+    image: collaboration-db
+    build: ./db
+    pull_policy: never
+    networks:
+      collab-network:
+        aliases:
+          - collab-database
+    environment:
+      - POSTGRES_PASSWORD=cats-logs-broke-talks
+    command:
+  
+  collab-app:
+    image: collaboration
+    build: ./app
+    pull_policy: never
+    volumes:
+      - ./config/db-config.json:/collaboration/config/db-config.json:ro
+      - ./userdata:/collaboration/collaboration/backend/build/user
+    ports:
+      - 80
+    networks:
+      - collab-network
+    environment:
+      - VIRTUAL_HOST=collab.colasloth.com
+    restart: on-failure
+    depends_on:
+      - collab-database
+
+  proxy:
+    image: jwilder/nginx-proxy
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+    ports:
+      - 80:80
+    networks:
+      - collab-network
+
+networks:
+  collab-network:
+    name: collab-network

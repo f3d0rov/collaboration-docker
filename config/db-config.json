@@ -1,0 +1,6 @@
+{
+        "host": "collab-database",
+        "port": "5432",
+        "user": "postgres",
+        "password": "cats-logs-broke-talks"
+}
